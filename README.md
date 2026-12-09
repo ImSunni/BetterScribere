@@ -24,18 +24,6 @@
 - **Transcrit en direct** avec [Deepgram](https://deepgram.com) (modèle Nova-3, français), en distinguant « Moi » et « Interlocuteur ».
 - **Repère les questions** qu'on vous pose et les reformule clairement.
 - **Propose une réponse** en quelques secondes, rédigée par une IA qui tourne **sur votre PC** (Ollama), à partir de vos propres fichiers (cours, notes, PDF, Word, code) ou de ses connaissances.
-- **Économise vos crédits Deepgram** : rien n'est envoyé tant que vous n'avez pas cliqué sur *Commencer*, et les silences ne sont pas transmis.
-
-## Points forts
-
-| | |
-|---|---|
-| ⚡ **Léger** | Un exécutable d'environ 10 Mo écrit en Rust, démarrage instantané. |
-| 🧠 **IA adaptée à chaque PC** | L'appli lit la mémoire de la carte graphique (NVIDIA, AMD, Intel) et choisit le modèle qui tient dedans. |
-| 📦 **Rien à installer à la main** | Ollama (version portable) et le modèle sont téléchargés automatiquement au premier lancement. |
-| 🔒 **Vos fichiers restent chez vous** | Les réponses sont générées en local. Seul l'audio part vers Deepgram pour la transcription. |
-| 🪟 **Vraie fenêtre Windows 11** | Angles arrondis, ombre, animations natives, ancrage aux bords, mode compact et « toujours devant ». |
-| 🔁 **Robuste** | Reconnexion automatique à Deepgram en cas de coupure réseau. |
 
 ### Modèle choisi selon la carte graphique
 
