@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BetterScribere",
+  "version": "1.0.0",
+  "identifier": "com.betterscribere.assistant",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "BetterScribere",
+        "width": 560,
+        "height": 820,
+        "minWidth": 380,
+        "minHeight": 300,
+        "center": true,
+        "decorations": false,
+        "shadow": true,
+        "alwaysOnTop": true,
+        "transparent": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "startMenuFolder": "BetterScribere"
+      }
+    },
+    "publisher": "BetterScribere",
+    "shortDescription": "Transcription d'appels, questions détectées et réponses suggérées en direct",
+    "longDescription": "Transcrit vos appels Teams en direct, repère les questions et propose des réponses avec une IA locale.",
+    "category": "Productivity"
+  }
+}

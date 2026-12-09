@@ -1,0 +1,6 @@
+/target
+/gen
+.env
+*.env
+settings.json
+*.log

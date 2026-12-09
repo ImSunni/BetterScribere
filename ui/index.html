@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BetterScribere</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="titlebar" data-tauri-drag-region>
+    <img src="icon.png" alt="" class="app-icon" data-tauri-drag-region>
+    <span class="app-name" data-tauri-drag-region>BetterScribere</span>
+    <span class="spacer" data-tauri-drag-region></span>
+    <button id="pin" class="chip" title="Garder la fenêtre au-dessus de Teams et des autres fenêtres">📌 Toujours devant</button>
+    <div class="win-buttons">
+      <button id="win-min" title="Réduire" aria-label="Réduire"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
+      <button id="win-max" title="Agrandir" aria-label="Agrandir"><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+      <button id="win-close" class="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+    </div>
+  </header>
+
+  <section class="actionbar">
+    <button id="listen" class="primary start">▶ Commencer</button>
+    <div class="status"><span id="dot" class="dot wait"></span><span id="status-text">Démarrage…</span></div>
+  </section>
+
+  <main id="cards">
+    <div id="empty" class="empty">
+      <p>Les questions posées pendant l'appel apparaîtront ici, avec une réponse suggérée.</p>
+      <p>Cliquez sur <b>Commencer</b> au début de l'appel.</p>
+      <p class="keys"><kbd>Ctrl</kbd>+<kbd>P</kbd> commencer / pause · <kbd>Ctrl</kbd>+<kbd>M</kbd> compact · <kbd>Ctrl</kbd>+<kbd>T</kbd> transcription</p>
+    </div>
+  </main>
+
+  <section id="transcript" class="transcript hidden"></section>
+
+  <footer class="footer">
+    <button id="toggle-transcript" class="ghost">▸ Transcription</button>
+    <span class="spacer"></span>
+    <button id="compact" class="ghost">Mode compact</button>
+    <button id="open-settings" class="ghost">⚙ Paramètres</button>
+  </footer>
+
+  <!-- Paramètres -->
+  <div id="settings" class="overlay hidden" role="dialog" aria-label="Paramètres">
+    <div class="panel">
+      <h2>Paramètres</h2>
+      <nav class="tabs">
+        <button data-tab="audio" class="active">Audio</button>
+        <button data-tab="answers">Réponses</button>
+        <button data-tab="files">Mes fichiers</button>
+        <button data-tab="display">Affichage</button>
+      </nav>
+      <div class="tab" data-tab="audio">
+        <label>Votre micro<select id="set-mic"></select></label>
+        <label>Son de l'appel (sortie à écouter)<select id="set-out"></select></label>
+        <p class="hint">Choisissez la sortie où vous entendez Teams. Avec SteelSeries Sonar : « Sonar - Chat ».</p>
+        <button id="refresh-devices" class="secondary">Actualiser la liste</button>
+      </div>
+      <div class="tab hidden" data-tab="answers">
+        <h3>Questions à suivre</h3>
+        <label class="switch"><input type="checkbox" id="set-detect"><span></span>Questions de l'interlocuteur</label>
+        <label class="switch"><input type="checkbox" id="set-mine"><span></span>Mes propres questions</label>
+        <label class="switch"><input type="checkbox" id="set-suggest"><span></span>Proposer une réponse sous chaque question</label>
+        <h3>Les réponses s'appuient sur</h3>
+        <div class="segmented" id="set-source">
+          <button data-value="fichiers">Vos fichiers</button><button data-value="ia">IA</button><button data-value="les_deux">Fichiers + IA</button>
+        </div>
+        <p class="hint" id="source-hint"></p>
+        <h3>Modèle d'IA locale</h3>
+        <p class="hint" id="gpu-line"></p>
+        <select id="set-model"></select>
+      </div>
+      <div class="tab hidden" data-tab="files">
+        <p class="hint">Dossiers lus pour répondre, en plus du dossier « contexte » de l'appli. Documents (PDF, Word, texte) et code (Python, JSON…).</p>
+        <ul id="dirs" class="dirs"></ul>
+        <button id="add-dir" class="secondary">+ Ajouter un dossier</button>
+        <p class="hint" id="context-summary"></p>
+      </div>
+      <div class="tab hidden" data-tab="display">
+        <h3>Thème</h3>
+        <div class="segmented" id="set-theme">
+          <button data-value="system">Système</button><button data-value="dark">Sombre</button><button data-value="light">Clair</button>
+        </div>
+        <h3>Raccourcis clavier</h3>
+        <p class="hint keys-list"><kbd>Ctrl</kbd>+<kbd>P</kbd> commencer / pause / reprendre<br><kbd>Ctrl</kbd>+<kbd>M</kbd> mode compact<br><kbd>Ctrl</kbd>+<kbd>T</kbd> transcription<br><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd> copier la dernière réponse</p>
+        <button id="change-key" class="secondary">Changer de clé Deepgram</button>
+      </div>
+      <div class="panel-actions">
+        <button id="settings-cancel" class="secondary">Annuler</button>
+        <button id="settings-save" class="primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premier lancement : clé Deepgram -->
+  <div id="onboarding" class="overlay hidden" role="dialog" aria-label="Bienvenue">
+    <div class="panel">
+      <h2>Bienvenue dans BetterScribere</h2>
+      <p class="hint">La transcription utilise Deepgram. Il faut une clé API Deepgram, à faire une seule fois.</p>
+      <ol class="steps">
+        <li><b>Créez un compte Deepgram</b><span class="hint">Déjà un compte ? Passez à l'étape 2.</span>
+          <button class="secondary" data-url="https://console.deepgram.com/signup">Créer un compte</button></li>
+        <li><b>Créez une clé API</b><span class="hint">Dans la console : API Keys, puis « Create a new API key ». Copiez la clé : Deepgram ne l'affiche qu'une fois.</span>
+          <button class="secondary" data-url="https://console.deepgram.com/">Ouvrir la console Deepgram</button></li>
+        <li><b>Collez la clé ici</b><span class="hint">Elle reste sur ce PC, dans vos paramètres.</span>
+          <input id="key" type="password" placeholder="Clé API Deepgram" autocomplete="off"></li>
+      </ol>
+      <p id="key-msg" class="msg"></p>
+      <div class="panel-actions">
+        <button id="key-cancel" class="secondary hidden">Annuler</button>
+        <button id="key-save" class="primary">Vérifier et continuer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premier lancement : IA locale -->
+  <div id="ai-setup" class="overlay hidden" role="dialog" aria-label="IA locale">
+    <div class="panel">
+      <h2>Installer l'IA locale</h2>
+      <p class="hint" id="ai-what"></p>
+      <div class="progress"><div id="ai-bar"></div></div>
+      <p id="ai-msg" class="msg"></p>
+      <div class="panel-actions">
+        <button id="ai-later" class="secondary">Plus tard</button>
+        <button id="ai-go" class="primary">Installer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
